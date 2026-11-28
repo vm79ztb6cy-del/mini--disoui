@@ -1,5 +1,59 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Une invitation pour toi</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top left,#ffe1eb,transparent 45%),linear-gradient(135deg,#fff8fb,#f7f2ff);font-family:system-ui,Arial;color:#322438;padding:22px;display:grid;place-items:center}.card{width:min(760px,100%);background:#ffffffdf;border:1px solid white;border-radius:28px;padding:clamp(22px,5vw,44px);box-shadow:0 22px 70px #5d305014}.logo{font-weight:800;color:#b44b70}.logo span{background:#ffe4ed;padding:10px;border-radius:14px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;letter-spacing:-.04em}p{line-height:1.65;color:#76677c}label{display:block;font-weight:700;margin:18px 0 8px}input,textarea{width:100%;border:1px solid #eadce7;border-radius:14px;padding:13px;font:inherit}textarea{min-height:100px}button{font:inherit;font-weight:750;border:0;border-radius:999px;padding:13px 20px;cursor:pointer}.primary{background:linear-gradient(135deg,#ff7198,#d858a4);color:white}.soft{background:#f3eaf4;color:#322438}.wide{width:100%;margin-top:24px}.center{text-align:center}.hidden{display:none!important}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0}.notice{padding:16px;background:#fff2f7;border-radius:16px;overflow-wrap:anywhere}.heart{font-size:3.5rem}.footer{text-align:center;font-size:.85rem;color:#76677c;margin-top:18px}</style></head><body><div><main class="card"><div class="logo"><span>💌</span> PETITE INVITATION</div><section id="builder"><div class="center"><h1>Crée une invitation<br>qui fait plaisir.</h1><p>Une petite page personnalisée à partager.</p></div><label>À qui s'adresse ton invitation ?</label><input id="name" maxlength="80" placeholder="Prénom"><label>Qu'aimerais-tu proposer ?</label><input id="activity" maxlength="140" placeholder="Une promenade, un café, un film…"><label>Date envisagée (facultatif)</label><input id="date" type="date"><label>Ton petit message</label><textarea id="note" maxlength="500" placeholder="Écris quelques mots personnels…"></textarea><button class="primary wide" id="create">Créer mon invitation ✨</button><div id="linkBox" class="notice hidden" style="margin-top:18px"><strong>Ton invitation est prête</strong><p id="url"></p><button class="primary" id="copy">Copier le lien</button></div></section><section id="invite" class="hidden center"><div class="heart">💗</div><h1 id="headline"></h1><p id="message"></p><p id="dateText"></p><div class="actions"><button id="yes" class="primary">Oui, avec plaisir !</button><button id="no" class="soft">Non, merci</button></div><p id="result" aria-live="polite"></p><button id="back" class="soft">Créer une autre invitation</button></section></main><div class="footer">Une page simple, personnalisée et partageable.</div></div><script>
-const $=x=>document.getElementById(x);function show(d){$('builder').classList.add('hidden');$('invite').classList.remove('hidden');$('headline').textContent=(d.name?d.name+', ':'')+'veux-tu '+d.activity+' ?';$('message').textContent=d.note||'J’aimerais partager un moment sympa avec toi.';$('dateText').textContent=d.date?'Date proposée : '+new Date(d.date+'T12:00:00').toLocaleDateString('fr-FR',{dateStyle:'long'}):'';$('result').textContent='';$('yes').onclick=()=>{$('result').textContent='Merci pour ta réponse ! Pense à confirmer les détails directement.'};$('no').onclick=()=>{$('result').textContent='Merci d’avoir répondu. Pas de souci !'}}
-$('create').onclick=()=>{const d={name:$('name').value.trim(),activity:$('activity').value.trim()||'passer un moment ensemble',date:$('date').value,note:$('note').value.trim()};const u=new URL(location.href);u.search='';u.searchParams.set('invite',btoa(unescape(encodeURIComponent(JSON.stringify(d)))));$('url').textContent=u.toString();$('linkBox').classList.remove('hidden')};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').textContent);$('copy').textContent='Lien copié !'}catch(e){prompt('Copie ce lien',$('url').textContent)}};$('back').onclick=()=>location.href=location.pathname;try{let t=new URLSearchParams(location.search).get('invite');if(t)show(JSON.parse(decodeURIComponent(escape(atob(t)))))}catch(e){}
-</script></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini DisOui — une invitation qui fait plaisir</title>
+<style>
+:root{--pink:#e64db4;--purple:#9b55d5;--ink:#33283a;--muted:#716678;--paper:#fff;--bg:#f8effb}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 8%,#f6d5ff,transparent 35%),radial-gradient(circle at 90% 85%,#ffd9f0,transparent 32%),var(--bg);min-height:100vh;padding:24px}
+.wrap{max-width:720px;margin:auto}.card{background:#ffffffde;border:1px solid #fff;border-radius:26px;padding:clamp(22px,5vw,42px);box-shadow:0 20px 60px #6c34851c;backdrop-filter:blur(8px)}
+header{text-align:center;margin:12px 0 26px}h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.08;margin:0 0 12px;letter-spacing:-.04em}h1 span{background:linear-gradient(90deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}header p{color:var(--muted);margin:0}
+label{display:block;font-weight:700;margin:17px 0 7px}input,textarea,select{width:100%;font:inherit;padding:14px;border:1px solid #e5d8eb;border-radius:14px;background:#fff;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a858d51c}textarea{min-height:100px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.btn{display:block;border:0;border-radius:999px;padding:15px 20px;font:inherit;font-weight:800;cursor:pointer;text-align:center;width:100%;margin-top:22px;color:white;background:linear-gradient(100deg,var(--pink),var(--purple));box-shadow:0 9px 24px #d24aa53b}.btn.secondary{background:#fff;color:var(--ink);border:1px solid #e7d9ee;box-shadow:none}.btn:active{transform:translateY(1px)}
+.note{font-size:.9rem;color:var(--muted);margin-top:12px}.hidden{display:none!important}.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px}.chip{background:#f8e8fb;border:1px solid #edd6f5;border-radius:999px;padding:9px 12px;color:#68416e;font-size:.9rem}
+.invite{border:1px solid #f0d8f0;background:linear-gradient(135deg,#fff,#fff4fb);border-radius:22px;padding:28px;text-align:center}.invite h2{font-size:2rem;margin:8px 0}.invite .message{white-space:pre-wrap;line-height:1.6}.emoji{font-size:2.5rem}.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn.yes{background:linear-gradient(100deg,#e24fb0,#9553d5)}.btn.no{background:#fff;color:#62526c;border:1px solid #e6d7ee;box-shadow:none}.status{text-align:center;padding:22px}.foot{text-align:center;font-size:.82rem;color:var(--muted);margin:18px}
+@media(max-width:540px){body{padding:12px}.row,.actions{grid-template-columns:1fr}.card{padding:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Mini <span>DisOui</span> ✨</h1><p>Une petite invitation personnalisée à partager.</p></header>
+<main class="card" id="creator">
+<h2>Prépare ton invitation 💌</h2>
+<form id="form">
+<label for="to">À qui s'adresse ton invitation ?</label><input id="to" placeholder="Prénom" required maxlength="60">
+<label for="activity">Qu'aimerais-tu proposer ?</label><input id="activity" placeholder="Une promenade, un café, un film…" required maxlength="120">
+<div class="row"><div><label for="date">Date (facultative)</label><input id="date" type="date"></div><div><label for="place">Lieu (facultatif)</label><input id="place" placeholder="Un lieu à proposer" maxlength="120"></div></div>
+<label for="message">Ton petit message</label><textarea id="message" placeholder="Écris quelques mots personnels…" maxlength="500"></textarea>
+<label for="sender">Ton prénom (facultatif)</label><input id="sender" placeholder="Qui envoie l'invitation ?" maxlength="60">
+<button class="btn" type="submit">Créer mon invitation ✨</button>
+</form>
+<div class="note">Les détails sont intégrés au lien de partage. Ne saisis pas d'informations sensibles.</div>
+</main>
+<section class="card hidden" id="preview"></section>
+<section class="card hidden" id="reply"></section>
+<footer class="foot">Mini DisOui — prototype indépendant</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function encode(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))}
+function decode(s){return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function fmtDate(d){if(!d)return "";try{return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch{return d}}
+function shareUrl(data){let u=new URL(location.href);u.search="";u.hash="invite="+encode(data);return u.toString()}
+function renderInvite(data){
+$("creator").classList.add("hidden");$("preview").classList.remove("hidden");
+let date=fmtDate(data.date);$("preview").innerHTML=`<div class="invite"><div class="emoji">💌</div><p>Une invitation spéciale pour</p><h2>${esc(data.to)}</h2><p><b>${esc(data.activity)}</b></p>${date?`<p>📅 ${esc(date)}</p>`:""}${data.place?`<p>📍 ${esc(data.place)}</p>`:""}${data.message?`<p class="message">${esc(data.message)}</p>`:""}${data.sender?`<p>— ${esc(data.sender)}</p>`:""}<p>Alors, ça te tente ?</p><div class="actions"><button class="btn yes" id="accept">Oui, avec plaisir 💖</button><button class="btn no" id="decline">Je préfère décliner</button></div></div>
+<button class="btn secondary" id="copy">Copier le lien de l'invitation</button><button class="btn secondary" id="wa">Partager sur WhatsApp</button><button class="btn secondary" id="edit">Modifier mon invitation</button><div class="note">Le partage fonctionne. Pour recevoir et enregistrer automatiquement les réponses, une base de données ou un service backend devra être connecté.</div>`;
+$("accept").onclick=()=>showResponse(data,"oui");$("decline").onclick=()=>showResponse(data,"non");
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl(data));$("copy").textContent="Lien copié ✓"}catch{prompt("Copie ce lien :",shareUrl(data))}};
+$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Voici mon invitation 💌 "+shareUrl(data)),"_blank");
+$("edit").onclick=()=>{location.hash="";location.search="";location.reload()};
+}
+function showResponse(data,answer){$("preview").classList.add("hidden");$("reply").classList.remove("hidden");$("reply").innerHTML=`<div class="status"><div class="emoji">${answer==="oui"?"🎉":"💜"}</div><h2>${answer==="oui"?"Merci pour ta réponse !":"Merci d'avoir répondu."}</h2><p>${answer==="oui"?"Tu as accepté l'invitation.":"Tu as décliné l'invitation."}</p><p class="note">Cette réponse est affichée sur cet appareil. Pour que l'expéditeur la reçoive automatiquement, Mini DisOui doit encore être connecté à un service de stockage et de notification.</p><button class="btn secondary" id="back">Retour à l'invitation</button></div>`;$("back").onclick=()=>renderInvite(data)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("form").addEventListener("submit",e=>{e.preventDefault();const data={to:$("to").value.trim(),activity:$("activity").value.trim(),date:$("date").value,place:$("place").value.trim(),message:$("message").value.trim(),sender:$("sender").value.trim()};renderInvite(data);history.replaceState(null,"",shareUrl(data))});
+const params=new URLSearchParams(location.hash.slice(1));if(params.get("invite")){try{renderInvite(decode(params.get("invite")))}catch{$("creator").classList.remove("hidden")}}
+</script>
+</body>
+</html>
