@@ -27,7 +27,8 @@ button{border:0;background:#c13d79;color:white;font-weight:bold;cursor:pointer}b
 <div id="response" class="hidden">
 <h2>Alors, ça te dit ?</h2>
 <div class="choices"><button id="yes">Oui 💖</button><button id="noBtn">Non 🙈</button></div>
-<p class="note">Le bouton Non peut faire une petite blague, mais tu peux toujours choisir librement.</p>
+<p class="note">Le bouton Non fait une petite blague. Tu peux aussi décliner via ce lien.</p>
+<p><a href="#" id="declineLink">Je préfère décliner</a></p>
 </div>
 <div id="plan" class="hidden">
 <h2>À toi de proposer ! ✨</h2>
@@ -55,12 +56,16 @@ $("make").onclick=()=>{
 };
 $("openBtn").onclick=()=>{$("openBtn").classList.add("hidden");$("response").classList.remove("hidden");};
 $("open").onclick=$("openBtn").onclick;
-let dodge=0;
-$("noBtn").onpointerenter=()=>{
- if(dodge<3){dodge++;$("noBtn").style.transform=`translate(${(Math.random()*100-50)}px,${(Math.random()*45-20)}px)`;}
- else $("noBtn").style.transform="none";
-};
-$("noBtn").onclick=()=>{alert("Merci pour ta réponse. Tu peux refuser librement.");};
+const noBtn=$("noBtn");
+function dodgeNo(){
+ const x=Math.random()*220-110, y=Math.random()*120-60;
+ noBtn.style.transition="transform 0.09s ease-out";
+ noBtn.style.transform=`translate(${x}px,${y}px)`;
+}
+noBtn.addEventListener("pointerenter",dodgeNo);
+noBtn.addEventListener("touchstart",e=>{e.preventDefault();dodgeNo();},{passive:false});
+noBtn.onclick=()=>{alert("Merci pour ta réponse. Tu peux refuser librement.");};
+$("declineLink").onclick=e=>{e.preventDefault();alert("Merci pour ta réponse.");};
 $("yes").onclick=()=>{$("response").classList.add("hidden");$("plan").classList.remove("hidden");};
 $("activity").onchange=()=>{$("other").classList.toggle("hidden",$("activity").value!=="Autre activité");};
 $("confirm").onclick=()=>{
