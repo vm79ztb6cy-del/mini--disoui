@@ -37,7 +37,7 @@ button{border:0;background:#c13d79;color:white;font-weight:bold;cursor:pointer}b
 <label>Date</label><input id="date" type="date">
 <label>Heure</label><input id="time" type="time">
 <textarea id="extra" rows="2" placeholder="Un détail ou une autre proposition (facultatif)"></textarea>
-<button id="confirm">Préparer ma réponse</button>
+<button id="confirm">Envoyer ma proposition</button>
 </div><div id="summary" class="hidden result"></div>
 </div>
 </main>
@@ -68,12 +68,16 @@ noBtn.onclick=()=>{alert("Merci pour ta réponse. Tu peux refuser librement.");}
 $("declineLink").onclick=e=>{e.preventDefault();alert("Merci pour ta réponse.");};
 $("yes").onclick=()=>{$("response").classList.add("hidden");$("plan").classList.remove("hidden");};
 $("activity").onchange=()=>{$("other").classList.toggle("hidden",$("activity").value!=="Autre activité");};
-$("confirm").onclick=()=>{
+$("confirm").onclick=async()=>{
  let a=$("activity").value;if(a==="Autre activité")a=$("other").value.trim();
  if(!a||!$("date").value||!$("time").value){alert("Choisis une activité, une date et une heure.");return}
- const s=`Proposition : ${a} — ${$("date").value} à ${$("time").value}${$("extra").value? " — "+$("extra").value:""}`;
- $("plan").classList.add("hidden");$("summary").classList.remove("hidden");
- $("summary").innerHTML="<h3>Ta proposition 💌</h3><p>"+s.replaceAll("&","&amp;").replaceAll("<","&lt;")+"</p><button id='copyReply'>Copier ma réponse</button><p class='note'>Cette réponse est affichée sur ton appareil; le site ne l'envoie pas automatiquement.</p>";
- $("copyReply").onclick=()=>navigator.clipboard?.writeText(s).then(()=>alert("Réponse copiée ! Tu peux l'envoyer à l'invitant.")).catch(()=>alert(s));
+ const data={"Activité":a,"Date proposée":$("date").value,"Heure proposée":$("time").value,"Message complémentaire":$("extra").value,"Réponse":"Invitation acceptée; proposition de rendez-vous"};
+ const btn=$("confirm");btn.disabled=true;btn.textContent="Envoi...";
+ try{
+   const res=await fetch("https://formspree.io/f/xwlojadv",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(data)});
+   if(!res.ok)throw new Error("Envoi non confirmé");
+   $("plan").classList.add("hidden");$("summary").classList.remove("hidden");
+   $("summary").innerHTML="<h3>Proposition envoyée 💌</h3><p>Merci ! Ta proposition a été transmise.</p><p class='note'>L'invitant pourra recevoir les détails par email si les notifications Formspree sont configurées.</p>";
+ }catch(err){btn.disabled=false;btn.textContent="Envoyer ma proposition";alert("L'envoi n'a pas pu être confirmé. Vérifie la connexion internet et réessaie.");}
 };
 </script></body></html>
